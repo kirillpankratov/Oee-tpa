@@ -1,0 +1,24 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  // Путь относительный (от каталога prisma/), чтобы проект работал на любой машине
+  url      = "file:../db/custom.db"
+}
+
+// Решение мастера по одной остановке: подтверждённая или исправленная категория.
+// По требованиям кейса выбор мастера сохраняется и минуты пересчитываются по причинам.
+model StopDecision {
+  id         Int      @id @default(autoincrement())
+  shiftId    String // например S01
+  stateId    String // например S01-D0
+  category   String // финальная категория, выбранная мастером
+  aiCategory String // что предложила система до вмешательства мастера
+  aiSource   String // кто предложил: llm (локальная модель) или rules (правила)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([shiftId, stateId])
+}
